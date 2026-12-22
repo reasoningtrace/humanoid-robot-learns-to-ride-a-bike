@@ -1,0 +1,43 @@
+{
+ "args": {
+  "naam": "p1",
+  "envs": 1024,
+  "iters": 150,
+  "stappen": 32,
+  "geen_trap": false,
+  "zaad": 1
+ },
+ "start": "2026-12-22T14:01:49",
+ "opstarten_s": 39.2,
+ "leren_s": 53.03,
+ "stappen": 4915200,
+ "gesimuleerd_uur": 27.31,
+ "pogingen": 16836,
+ "valpartijen": 8679,
+ "geslaagd": 7132,
+ "eerste_geslaagde_ronde": [
+  46,
+  17.63,
+  1507328,
+  8.37,
+  9705,
+  8679,
+  2,
+  100.0,
+  0.297,
+  2.83
+ ],
+ "eerste_ronde_90pct": [
+  50,
+  18.79,
+  1638400,
+  9.1,
+  9872,
+  8679,
+  168,
+  100.0,
+  0.27,
+  3.33
+ ],
+ "vram_mb": 90
+}

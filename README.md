@@ -59,11 +59,11 @@ Na 4 seconden kreeg de romp 0,2 seconde lang een duw van opzij. Dat had de robot
 | `code/evalueer.py` | de eindtest en de vergelijkingen |
 | `code/duwtest.py` | de duw opzij |
 | `model/` | het netwerk van p1 na ronde 0 (ongetraind), 20 en 150 (klaar) |
-| `resultaten/` | logboek (`log.csv`) en samenvatting (`meta.json`) per training, en alle uitslagen in `eval/` |
+| `resultaten/` | logboek (`log.csv`) en samenvatting (`meta.json`) per training, alle uitslagen in `eval/`, en onze herhaling in `p1_nagedaan/` |
 | `blender/` | de scripts waarmee de beelden zijn getekend, en `orde.npy`: welke fiets waar in het veld staat |
 | `beeld/` | drie beelden |
 
-De bestanden in `resultaten/` komen uit onze oorspronkelijke proef. Daarom staan er nog oude mapnamen in, zoals `trappen/runs/`. Het bestand `p1_0020.json` is de uitslag van p1 na ronde 20. De kolom `render_slot` laat zien of er tegelijk een render op de videokaart liep; in deze trainingen was dat nooit zo. De opgeschoonde code schrijft die kolom niet meer.
+De bestanden in `resultaten/` komen uit onze oorspronkelijke proef, behalve `p1_nagedaan/`. Daarom staan er nog oude mapnamen in, zoals `trappen/runs/`. Het bestand `p1_0020.json` is de uitslag van p1 na ronde 20. De kolom `render_slot` laat zien of er tegelijk een render op de videokaart liep; in deze trainingen was dat nooit zo. De opgeschoonde code schrijft die kolom niet meer.
 
 ## Zelf nadoen
 
@@ -104,9 +104,25 @@ python code/duwtest.py
 
 Zonder NVIDIA-kaart kun je het bijgeleverde model wel testen, op de processor: `python code/evalueer.py --model model/p1_ronde_150.pt --n 8 --apparaat cpu`.
 
-Verwacht niet precies onze cijfers. Leertijd hangt af van je computer, en een videokaart telt niet altijd in dezelfde volgorde op, waardoor een training anders kan lopen.
+### Wat er bij ons uitkwam toen we het nadeden
 
-**Over de code.** We hebben de code na de proef leesbaar gemaakt. De oude en de nieuwe versie zijn op de processor naast elkaar gezet: het model was gelijk, en in drie reeksen van 260 besluiten met 16 fietsen kwam er exact hetzelfde uit. Ook de eindtest van p1 hebben we met de nieuwe code herhaald, op de processor: 1.000 van 1.000. Een volledige training is met de opgeschoonde code nog niet gedraaid. De aangepaste Blender-scripts zijn ook nog niet opnieuw gedraaid.
+We hebben deze repo zelf nagedaan op dezelfde laptop, met een nieuwe, lege omgeving en de opgeschoonde code. Beide keren zaad 1:
+
+| | Oorspronkelijke proef | Nagedaan |
+|---|---|---|
+| Eerste geslaagde rit | na 12,1 s (ronde 34) | na 17,6 s (ronde 46) |
+| Minstens 90% slaagt | na 17,3 s | na 18,8 s |
+| Valpartijen | 8.614 | 8.679 |
+| Hele training | 43,3 s | 53,0 s |
+| Eindtest | 1.000 van 1.000 | 1.000 van 1.000 |
+| Vermogen in de eindtest | 60 W | 53 W |
+| Snelheid na 10 seconden | 3,5 m/s | 3,1 m/s |
+
+De robot leert het dus opnieuw, maar niet in precies dezelfde tijd. Verwacht dat bij jou ook. Leertijd hangt af van je computer, en een videokaart telt niet altijd in dezelfde volgorde op, waardoor een training anders kan lopen. Een geslaagde rit na 12 seconden is wat wij een keer maten, geen vast getal. De cijfers staan in `resultaten/p1_nagedaan/`.
+
+De eerste keer duurt het opstarten langer, bij ons 39 seconden, omdat Warp dan zijn rekencode nog moet maken.
+
+**Over de code.** We hebben de code na de proef leesbaar gemaakt. De oude en de nieuwe versie zijn op de processor naast elkaar gezet: het model was gelijk, en in drie reeksen van 260 besluiten met 16 fietsen kwam er exact hetzelfde uit. Daarna is met de nieuwe code een volledige training met eindtest gedraaid, zie de tabel hierboven. De andere twee zaden, de training met alleen sturen en de volledige duwtest zijn niet opnieuw gedraaid. Van de Blender-scripts zijn twee losse beelden opnieuw gemaakt: de val en het vallende veld.
 
 ## Wat vereenvoudigd is
 
