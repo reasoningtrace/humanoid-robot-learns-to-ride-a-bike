@@ -1,0 +1,47 @@
+{
+ "args": {
+  "naam": "p2_zaad2",
+  "envs": 1024,
+  "iters": 60,
+  "stappen": 32,
+  "geen_trap": false,
+  "zaad": 2
+ },
+ "start": "2026-12-22T12:21:48",
+ "opstarten_s": 6.11,
+ "leren_s": 18.04,
+ "stappen": 1966080,
+ "gesimuleerd_uur": 10.92,
+ "pogingen": 9471,
+ "valpartijen": 7417,
+ "geslaagd": 1034,
+ "eerste_geslaagde_ronde": [
+  40,
+  12.33,
+  1310720,
+  7.28,
+  8419,
+  7417,
+  1,
+  4.8,
+  0.326,
+  0,
+  2.19
+ ],
+ "eerste_ronde_90pct": [
+  47,
+  14.29,
+  1540096,
+  8.56,
+  8616,
+  7417,
+  179,
+  100.0,
+  0.273,
+  0,
+  3.38
+ ],
+ "render_slot_bij_start": false,
+ "render_slot_bij_eind": false,
+ "vram_mb": 90
+}

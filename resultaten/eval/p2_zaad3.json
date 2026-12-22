@@ -1,0 +1,17 @@
+{
+ "stuur": "net",
+ "geen_trap": false,
+ "model": "trappen/runs/p2_zaad3/model_0060.pt",
+ "pogingen": 1000,
+ "zaad": 12345,
+ "geslaagd": 1000,
+ "pct": 100.0,
+ "gevallen": 0,
+ "overeind_maar_geen_20m": 0,
+ "mediane_tijd_tot_val_s": null,
+ "gem_vermogen_W": 151.0,
+ "eindsnelheid_ms": 5.83,
+ "mediaan_afstand_m": 39.5,
+ "zijafwijking_mediaan_m": 1.43,
+ "max_helling_na_2s_mediaan_graden": 0.5
+}

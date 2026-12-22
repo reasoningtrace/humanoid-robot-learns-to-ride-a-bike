@@ -1,0 +1,86 @@
+[
+ {
+  "duw_newton": 0,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 50,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 100,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 150,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 200,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 250,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 300,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 400,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 500,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 600,
+  "duur_s": 0.2,
+  "geslaagd": 1000,
+  "gevallen": 0,
+  "van": 1000
+ },
+ {
+  "duw_newton": 800,
+  "duur_s": 0.2,
+  "geslaagd": 0,
+  "gevallen": 1000,
+  "van": 1000
+ },
+ {
+  "duw_newton": 1000,
+  "duur_s": 0.2,
+  "geslaagd": 0,
+  "gevallen": 1000,
+  "van": 1000
+ }
+]
