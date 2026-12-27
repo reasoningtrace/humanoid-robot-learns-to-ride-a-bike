@@ -2,7 +2,7 @@
 
 *A simulated humanoid on a Dutch city bike learns to steer and pedal from scratch, with no motor, no training wheels and no example to copy. On one laptop, the first successful ride came after 12 seconds of training and 8,614 falls. This repository holds the code, the logs, the trained model and everything we simplified; the rest is in Dutch.*
 
-Bij de video [Ik probeerde een AI-humanoid te leren fietsen](https://www.youtube.com/watch?v=3iqNeIc8gPs&list=PLNHdq-_t3PUc) van [Reasoning Trace](https://www.youtube.com/@reasoningtrace).
+Bij de video [Ik leer een AI-robot fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc) van [Reasoning Trace](https://www.youtube.com/@reasoningtrace).
 
 ![De robot op zijn omafiets](beeld/opening.jpg)
 
