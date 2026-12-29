@@ -1,21 +1,21 @@
 {
  "args": {
-  "naam": "p2_zaad3",
+  "name": "p2_seed3",
   "envs": 1024,
   "iters": 60,
-  "stappen": 32,
-  "geen_trap": false,
-  "zaad": 3
+  "steps": 32,
+  "no_pedaling": false,
+  "seed": 3
  },
  "start": "2026-12-22T12:22:26",
- "opstarten_s": 5.79,
- "leren_s": 18.51,
- "stappen": 1966080,
- "gesimuleerd_uur": 10.92,
- "pogingen": 8787,
- "valpartijen": 6687,
- "geslaagd": 1172,
- "eerste_geslaagde_ronde": [
+ "startup_s": 5.79,
+ "training_s": 18.51,
+ "steps": 1966080,
+ "simulated_hours": 10.92,
+ "attempts": 8787,
+ "falls": 6687,
+ "successful": 1172,
+ "first_successful_round": [
   29,
   9.51,
   950272,
@@ -28,7 +28,7 @@
   0,
   2.34
  ],
- "eerste_ronde_90pct": [
+ "first_round_90pct": [
   45,
   14.03,
   1474560,
@@ -41,7 +41,7 @@
   0,
   3.58
  ],
- "render_slot_bij_start": false,
- "render_slot_bij_eind": false,
+ "render_slot_at_start": false,
+ "render_slot_at_end": false,
  "vram_mb": 90
 }

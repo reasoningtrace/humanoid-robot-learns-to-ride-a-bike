@@ -1,4 +1,4 @@
-ronde,klok_leren_s,stappen,gesimuleerd_uur,pogingen,valpartijen,geslaagd,slaagpct_deze_ronde,std,snelheid_gem
+round,training_clock_s,steps,simulated_hours,attempts,falls,successful,success_pct_this_round,std,mean_speed
 1,3.1,32768,0.18,0,0,0,0.0,0.496,1.07
 2,3.37,65536,0.36,542,542,0,0.0,0.493,1.05
 3,3.68,98304,0.55,950,950,0,0.0,0.488,1.08

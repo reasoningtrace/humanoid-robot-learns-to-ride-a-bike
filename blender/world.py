@@ -1,5 +1,5 @@
-"""Herbruikbare wereld voor Blender (EEVEE): materialen, vormen, instanties, polderlandschap, licht, camera en renderinstellingen.
-Gebruik: import wereld as W; W.start(waas=900); from wereld import *; daarna landschap(), licht(), camera(), render_instellingen()."""
+"""Reusable world for Blender (EEVEE): materials, shapes, instances, Dutch polder landscape, light, camera and render settings.
+Usage: import world as W; W.start(haze_distance=900); from world import *; then landscape(), lighting(), camera(), render_settings()."""
 
 import bpy, os, math, time, numpy as np
 from mathutils import Matrix, Vector, Quaternion
@@ -11,13 +11,13 @@ sc = col = None
 rs = np.random.RandomState(4)
 
 
-def start(waas=900):
-    """Lege scene plus alle materialen. waas = afstand in meters waarop het landschap in de lucht vervaagt."""
+def start(haze_distance=900):
+    """Empty scene plus all materials. haze_distance = distance in meters at which the landscape fades into the sky."""
     global sc, col
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     col = sc.collection
-    materialen(waas)
+    materials(haze_distance)
 
 
 HZ = (0.70, 0.80, 0.89)
@@ -70,15 +70,15 @@ def mat(
         u.inputs["Distance"].default_value = 0.02
         L.new(x.outputs["Fac"], u.inputs["Height"])
         L.new(u.outputs[0], b.inputs["Normal"])
-    uit = b.outputs[0]
+    out = b.outputs[0]
     if trans:
         tr = N.new("ShaderNodeBsdfTranslucent")
         tr.inputs[0].default_value = (*[min(1, k * 1.7) for k in (c2 or c)], 1)
         mx = N.new("ShaderNodeMixShader")
         mx.inputs[0].default_value = trans
-        L.new(uit, mx.inputs[1])
+        L.new(out, mx.inputs[1])
         L.new(tr.outputs[0], mx.inputs[2])
-        uit = mx.outputs[0]
+        out = mx.outputs[0]
     if haze:
         cd = N.new("ShaderNodeCameraData")
         d = N.new("ShaderNodeMath")
@@ -96,48 +96,48 @@ def mat(
         q.inputs[0].default_value = (*HZ, 1)
         mx = N.new("ShaderNodeMixShader")
         L.new(f.outputs[0], mx.inputs[0])
-        L.new(uit, mx.inputs[1])
+        L.new(out, mx.inputs[1])
         L.new(q.outputs[0], mx.inputs[2])
-        uit = mx.outputs[0]
-    L.new(uit, o.inputs["Surface"])
+        out = mx.outputs[0]
+    L.new(out, o.inputs["Surface"])
     return m
 
 
-def materialen(H):
+def materials(H):
     M.update(
-        wit=mat("wit", (0.80, 0.81, 0.80), 0.32, coat=0.5),
-        gr=mat("gr", (0.045, 0.05, 0.058), 0.42),
-        naad=mat("naad", (0.012, 0.012, 0.014), 0.6),
-        viz=mat("viz", (0.004, 0.004, 0.006), 0.05, coat=1),
-        bl=mat("bl", (0.05, 0.12, 0.8), 0.3, em=(0.05, 0.14, 1.0)),
-        lak=mat("lak", (0.008, 0.009, 0.010), 0.22, coat=1),
-        chr=mat("chr", (0.75, 0.76, 0.78), 0.16, 1.0),
-        rub=mat("rub", (0.018, 0.018, 0.018), 0.75),
-        leer=mat("leer", (0.23, 0.085, 0.032), 0.42, coat=0.2),
-        doek=mat("doek", (0.012, 0.012, 0.014), 0.5),
+        white=mat("white", (0.80, 0.81, 0.80), 0.32, coat=0.5),
+        grey=mat("grey", (0.045, 0.05, 0.058), 0.42),
+        seam=mat("seam", (0.012, 0.012, 0.014), 0.6),
+        visor=mat("visor", (0.004, 0.004, 0.006), 0.05, coat=1),
+        blue=mat("blue", (0.05, 0.12, 0.8), 0.3, em=(0.05, 0.14, 1.0)),
+        paint=mat("paint", (0.008, 0.009, 0.010), 0.22, coat=1),
+        chrome=mat("chrome", (0.75, 0.76, 0.78), 0.16, 1.0),
+        rubber=mat("rubber", (0.018, 0.018, 0.018), 0.75),
+        leather=mat("leather", (0.23, 0.085, 0.032), 0.42, coat=0.2),
+        cloth=mat("cloth", (0.012, 0.012, 0.014), 0.5),
         lamp=mat("lamp", (0.95, 0.93, 0.85), 0.1, coat=1, em=(0.5, 0.46, 0.36)),
-        rood=mat("rood", (0.5, 0.01, 0.01), 0.2, coat=1),
-        gras=mat("gras", (0.055, 0.105, 0.018), 0.9, haze=H, c2=(0.105, 0.155, 0.032), cs=0.35),
-        spr=mat("spr", (0.075, 0.15, 0.018), 0.55, haze=H, c2=(0.17, 0.23, 0.045), cs=0.6, trans=0.45),
-        pad=mat("pad", (0.215, 0.050, 0.032), 0.85, haze=H, c2=(0.27, 0.072, 0.047), cs=2.2, bump=0.5, bs=90),
-        band=mat("band", (0.60, 0.57, 0.50), 0.8, haze=H, c2=(0.46, 0.44, 0.39), cs=6, bump=0.3),
+        red=mat("red", (0.5, 0.01, 0.01), 0.2, coat=1),
+        grass=mat("grass", (0.055, 0.105, 0.018), 0.9, haze=H, c2=(0.105, 0.155, 0.032), cs=0.35),
+        blade=mat("blade", (0.075, 0.15, 0.018), 0.55, haze=H, c2=(0.17, 0.23, 0.045), cs=0.6, trans=0.45),
+        path=mat("path", (0.215, 0.050, 0.032), 0.85, haze=H, c2=(0.27, 0.072, 0.047), cs=2.2, bump=0.5, bs=90),
+        strip=mat("strip", (0.60, 0.57, 0.50), 0.8, haze=H, c2=(0.46, 0.44, 0.39), cs=6, bump=0.3),
         water=mat("water", (0.03, 0.055, 0.06), 0.06, haze=H * 2, bump=0.12, bs=3, wave=True),
-        oever=mat("oever", (0.05, 0.06, 0.02), 0.9, haze=H, c2=(0.09, 0.075, 0.035), cs=2),
-        blad=mat("blad", (0.035, 0.085, 0.014), 0.6, haze=H, c2=(0.085, 0.14, 0.028), cs=0.5, trans=0.35),
-        stam=mat("stam", (0.10, 0.075, 0.05), 0.9, haze=H),
-        riet=mat("riet", (0.22, 0.19, 0.07), 0.8, haze=H, c2=(0.13, 0.17, 0.04), cs=2, trans=0.3),
-        steen=mat("steen", (0.26, 0.085, 0.05), 0.85, haze=H, c2=(0.32, 0.12, 0.07), cs=4),
-        rietdak=mat("rietdak", (0.085, 0.065, 0.048), 0.95, haze=H, c2=(0.13, 0.10, 0.072), cs=3),
-        mwit=mat("mwit", (0.75, 0.73, 0.67), 0.6, haze=H),
-        zeil=mat("zeil", (0.70, 0.60, 0.44), 0.8, haze=H, trans=0.3),
-        mgr=mat("mgr", (0.03, 0.09, 0.05), 0.5, haze=H),
-        made=mat("made", (0.85, 0.85, 0.80), 0.6),
-        boter=mat("boter", (0.85, 0.58, 0.02), 0.5),
+        bank=mat("bank", (0.05, 0.06, 0.02), 0.9, haze=H, c2=(0.09, 0.075, 0.035), cs=2),
+        leaf=mat("leaf", (0.035, 0.085, 0.014), 0.6, haze=H, c2=(0.085, 0.14, 0.028), cs=0.5, trans=0.35),
+        trunk=mat("trunk", (0.10, 0.075, 0.05), 0.9, haze=H),
+        reed=mat("reed", (0.22, 0.19, 0.07), 0.8, haze=H, c2=(0.13, 0.17, 0.04), cs=2, trans=0.3),
+        brick=mat("brick", (0.26, 0.085, 0.05), 0.85, haze=H, c2=(0.32, 0.12, 0.07), cs=4),
+        thatch=mat("thatch", (0.085, 0.065, 0.048), 0.95, haze=H, c2=(0.13, 0.10, 0.072), cs=3),
+        mill_white=mat("mill_white", (0.75, 0.73, 0.67), 0.6, haze=H),
+        sail=mat("sail", (0.70, 0.60, 0.44), 0.8, haze=H, trans=0.3),
+        mill_green=mat("mill_green", (0.03, 0.09, 0.05), 0.5, haze=H),
+        daisy=mat("daisy", (0.85, 0.85, 0.80), 0.6),
+        buttercup=mat("buttercup", (0.85, 0.58, 0.02), 0.5),
     )
     MN[:] = list(M)
 
 
-# ---------- vormen ----------
+# ---------- shapes ----------
 class V:
     def __init__(s):
         s.v = []
@@ -149,18 +149,18 @@ class V:
         s.v += [tuple(p) for p in P]
         return list(range(i, i + len(P)))
 
-    def huid(s, RR, m, dicht=True, rond=False):
+    def skin(s, RR, m, closed=True, loop=False):
         k = MN.index(m)
         n = len(RR[0])
-        for a, b in zip(RR, RR[1:] + ([RR[0]] if rond else [])):
+        for a, b in zip(RR, RR[1:] + ([RR[0]] if loop else [])):
             for j in range(n):
                 s.f.append((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
                 s.m.append(k)
-        if dicht and not rond:
+        if closed and not loop:
             s.f += [tuple(RR[0][::-1]), tuple(RR[-1])]
             s.m += [k, k]
 
-    def buis(s, P, r, m, n=10, rond=False):
+    def tube(s, P, r, m, n=10, loop=False):
         P = [Vector(p) for p in P]
         RR = []
         K = len(P)
@@ -168,7 +168,7 @@ class V:
         for i, p in enumerate(P):
             d = (
                 (P[(i + 1) % K] - P[i - 1])
-                if rond or 0 < i < K - 1
+                if loop or 0 < i < K - 1
                 else (P[1] - P[0] if i == 0 else P[-1] - P[-2])
             )
             d.normalize()
@@ -186,9 +186,9 @@ class V:
                     ]
                 )
             )
-        s.huid(RR, m, rond=rond)
+        s.skin(RR, m, loop=loop)
 
-    def loft(s, D, m, X=(1, 0, 0), Y=(0, 1, 0), n=28, e=2.4, dicht=True):
+    def loft(s, D, m, X=(1, 0, 0), Y=(0, 1, 0), n=28, e=2.4, closed=True):
         X, Y = Vector(X), Vector(Y)
         RR = []
         for c, rx, ry in D:
@@ -201,9 +201,9 @@ class V:
                     + Y * ry * math.copysign(abs(b) ** (2 / e), b)
                 )
             RR.append(s.ring(P))
-        s.huid(RR, m, dicht)
+        s.skin(RR, m, closed)
 
-    def bol(s, c, r, m, n=20, sx=1, sy=1, sz=1):
+    def ball(s, c, r, m, n=20, sx=1, sy=1, sz=1):
         c = Vector(c)
         k = n // 2 + 1
         s.loft(
@@ -220,7 +220,7 @@ class V:
             e=2,
         )
 
-    def schijf(s, c, r, b, m, n=28):  # as langs y, afgeronde rand
+    def disc(s, c, r, b, m, n=28):    # axis along y, rounded edge
         x, y, z = c
         h = b / 2
         q = min(0.006, h * 0.5)
@@ -238,13 +238,13 @@ class V:
             e=2,
         )
 
-    def plaat(s, P, b, m, y):  # omtrek in x,z, dikte b
+    def plate(s, P, b, m, y):  # outline in x,z, thickness b
         a = s.ring([(x, y - b / 2, z) for x, z in P])
         c = s.ring([(x, y + b / 2, z) for x, z in P])
-        s.huid([a, c], m)
+        s.skin([a, c], m)
 
-    def mesh(s, naam):
-        e = bpy.data.meshes.new(naam)
+    def mesh(s, name):
+        e = bpy.data.meshes.new(name)
         e.from_pydata(s.v, [], s.f)
         us = sorted(set(s.m))
         for k in us:
@@ -274,11 +274,11 @@ def obj(n, d, m=None):
     return o
 
 
-def strooi(naam, P, ROT, SC, IDX, meshes, wind=0.0, quat=False):  # instanties via geometry nodes
-    c = bpy.data.collections.new(naam + "_bron")
+def scatter(name, P, ROT, SC, IDX, meshes, wind=0.0, quat=False):  # instances through geometry nodes
+    c = bpy.data.collections.new(name + "_source")
     for i, e in enumerate(meshes):
-        c.objects.link(bpy.data.objects.new(f"{naam}_{i:02d}", e))
-    e = bpy.data.meshes.new(naam)
+        c.objects.link(bpy.data.objects.new(f"{name}_{i:02d}", e))
+    e = bpy.data.meshes.new(name)
     e.vertices.add(len(P))
     e.vertices.foreach_set("co", np.asarray(P, np.float32).ravel())
     e.attributes.new("ro", "QUATERNION" if quat else "FLOAT_VECTOR", "POINT").data.foreach_set(
@@ -288,7 +288,7 @@ def strooi(naam, P, ROT, SC, IDX, meshes, wind=0.0, quat=False):  # instanties v
         "vector", np.asarray(SC, np.float32).ravel()
     )
     e.attributes.new("ix", "INT", "POINT").data.foreach_set("value", np.asarray(IDX, np.int32))
-    g = bpy.data.node_groups.new(naam, "GeometryNodeTree")
+    g = bpy.data.node_groups.new(name, "GeometryNodeTree")
     g.interface.new_socket("G", in_out="INPUT", socket_type="NodeSocketGeometry")
     g.interface.new_socket("G", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     N = g.nodes
@@ -338,24 +338,24 @@ def strooi(naam, P, ROT, SC, IDX, meshes, wind=0.0, quat=False):  # instanties v
         r = d.outputs[0]
     L.new(r, p.inputs["Rotation"])
     L.new(p.outputs[0], o.inputs[0])
-    ob = obj(naam, e)
+    ob = obj(name, e)
     ob.modifiers.new("gn", "NODES").node_group = g
     return ob
 
 
-# ---------- landschap ----------
-def band(y0, y1, z0, z1, m, x0=-400, x1=1200):
+# ---------- landscape ----------
+def strip(y0, y1, z0, z1, m, x0=-400, x1=1200):
     v = V()
     a = v.ring([(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)])
     v.f.append(tuple(a))
     v.m.append(MN.index(m))
-    e = v.mesh("b")
+    e = v.mesh("strip")
     if e.polygons[0].normal.z < 0:
         e.flip_normals()
-    return obj("band", e)
+    return obj("strip", e)
 
 
-def pol(n, h, w, sp, m):
+def tuft(n, h, w, sp, m):
     v = V()
     k = MN.index(m)
     for _ in range(n):
@@ -378,16 +378,16 @@ def pol(n, h, w, sp, m):
         )
         v.f += [(P[0], P[1], P[2], P[3]), (P[3], P[2], P[4])]
         v.m += [k, k]
-    e = v.mesh("pol")
+    e = v.mesh("tuft")
     return e
 
 
-def boom(z):
+def tree(z):
     g = np.random.RandomState(z)
     v = V()
     h = 5.2 + g.rand() * 2.2
-    v.buis([(0, 0, 0), (0.05, 0.03, h * 0.3), (0, 0.05, h * 0.7)], [0.20, 0.15, 0.06], "stam", 8)
-    k = MN.index("blad")
+    v.tube([(0, 0, 0), (0.05, 0.03, h * 0.3), (0, 0.05, h * 0.7)], [0.20, 0.15, 0.06], "trunk", 8)
+    k = MN.index("leaf")
     bl = []
     for i in range(16):
         a = g.rand() * 2 * pi
@@ -397,7 +397,7 @@ def boom(z):
         bl.append((c, 0.65 + 0.55 * g.rand()))
     for i in range(6):
         c = bl[i][0]
-        v.buis([(0, 0.03, h * 0.3), tuple(c)], [0.07, 0.02], "stam", 5)
+        v.tube([(0, 0.03, h * 0.3), tuple(c)], [0.07, 0.02], "trunk", 5)
     for c, r in bl:
         for _ in range(330):
             d = g.normal(size=3)
@@ -412,14 +412,14 @@ def boom(z):
             P = v.ring([p - t * s, p - b * s * 0.6, p + t * s, p + b * s * 0.6])
             v.f.append(tuple(P))
             v.m.append(k)
-    return v.mesh("boom")
+    return v.mesh("tree")
 
 
-def molen(X, Y):
+def windmill(X, Y):
     v = V()
     oct = lambda z, r, m2=None: ((0, 0, z), r, r)
 
-    def acht(D, m):
+    def octagon(D, m):
         RR = [
             v.ring(
                 [
@@ -429,14 +429,14 @@ def molen(X, Y):
             )
             for z, r in D
         ]
-        v.huid(RR, m)
+        v.skin(RR, m)
 
-    acht([(0, 2.45), (2.6, 2.2)], "steen")
-    acht([(2.6, 2.32), (2.75, 2.32)], "mwit")
-    acht([(2.75, 2.15), (5, 1.72), (8.2, 1.28)], "rietdak")
-    acht([(8.2, 1.36), (8.4, 1.36)], "mwit")
+    octagon([(0, 2.45), (2.6, 2.2)], "brick")
+    octagon([(2.6, 2.32), (2.75, 2.32)], "mill_white")
+    octagon([(2.75, 2.15), (5, 1.72), (8.2, 1.28)], "thatch")
+    octagon([(8.2, 1.36), (8.4, 1.36)], "mill_white")
     e_ = Vector((-0.25, -0.97, 0)).normalized()
-    zij = Vector((-e_.y, e_.x, 0))
+    side = Vector((-e_.y, e_.x, 0))
     v.loft(
         [
             ((0, 0, 8.4), 1.38, 1.30),
@@ -445,23 +445,23 @@ def molen(X, Y):
             ((0, 0, 9.9), 0.75, 0.5),
             ((0, 0, 10.05), 0.4, 0.15),
         ],
-        "rietdak",
+        "thatch",
         X=e_,
-        Y=zij,
+        Y=side,
         n=24,
         e=2.3,
     )
-    v.loft([(e_ * 2.55 + Vector((0, 0, 2.75)), 0.0, 0.0)] * 2, "mwit", n=4)
-    for a in range(8):  # stelling
+    v.loft([(e_ * 2.55 + Vector((0, 0, 2.75)), 0.0, 0.0)] * 2, "mill_white", n=4)
+    for a in range(8):  # gallery around the mill
         p = [
             Vector((3.0 * math.cos(t), 3.0 * math.sin(t), z))
             for t in (pi / 8 + a * pi / 4, pi / 8 + (a + 1) * pi / 4)
             for z in (2.75, 3.55)
         ]
-        v.buis([p[1], p[3]], 0.05, "mwit", 6)
-        v.buis([p[0], p[2]], 0.07, "mgr", 6)
-        v.buis([p[0], p[1]], 0.045, "mwit", 6)
-        v.buis([p[0], Vector((p[0].x * 0.75, p[0].y * 0.75, 1.4))], 0.06, "mgr", 6)
+        v.tube([p[1], p[3]], 0.05, "mill_white", 6)
+        v.tube([p[0], p[2]], 0.07, "mill_green", 6)
+        v.tube([p[0], p[1]], 0.045, "mill_white", 6)
+        v.tube([p[0], Vector((p[0].x * 0.75, p[0].y * 0.75, 1.4))], 0.06, "mill_green", 6)
     s = v.ring(
         [
             (3.0 * math.cos(t), 3.0 * math.sin(t), 2.72)
@@ -469,15 +469,15 @@ def molen(X, Y):
         ]
     )
     v.f.append(tuple(s))
-    v.m.append(MN.index("mgr"))
-    for z, b in ((1.1, 0.42), (4.0, 0.28), (6.2, 0.22)):  # raam met wit kozijn op het vlak naar de weg
+    v.m.append(MN.index("mill_green"))
+    for z, b in ((1.1, 0.42), (4.0, 0.28), (6.2, 0.22)):  # window with a white frame on the side facing the path
         r = 2.45 - 0.14 * z if z < 2.6 else 2.15 - (z - 2.75) * 0.16
         r *= 0.935
         dv = Vector((0, -1, 0))
         c = dv * r + Vector((0, 0, z))
         v.loft(
             [(c + dv * -0.1, b, b * 1.3), (c + dv * 0.05, b, b * 1.3)],
-            "mwit",
+            "mill_white",
             X=(1, 0, 0),
             Y=(0, 0, 1),
             n=16,
@@ -485,25 +485,25 @@ def molen(X, Y):
         )
         v.loft(
             [(c, b * 0.78, b * 1.08), (c + dv * 0.07, b * 0.78, b * 1.08)],
-            "mgr",
+            "mill_green",
             X=(1, 0, 0),
             Y=(0, 0, 1),
             n=16,
             e=12,
         )
-    o = obj("molen", v.mesh("molen"), Matrix.Translation((X, Y, 0)))
+    o = obj("windmill", v.mesh("windmill"), Matrix.Translation((X, Y, 0)))
     v = V()
-    v.buis([(0, -1.8, 0), (0, 0.15, 0)], 0.16, "mgr", 10)
-    for k in range(4):  # wieken in het vlak x,z
+    v.tube([(0, -1.8, 0), (0, 0.15, 0)], 0.16, "mill_green", 10)
+    for k in range(4):  # sails in the x,z plane
         h = k * pi / 2
         d = Vector((math.cos(h), 0, math.sin(h)))
         n_ = Vector((-math.sin(h), 0, math.cos(h)))
-        v.buis([d * 0, d * 5.8], [0.12, 0.07], "mwit", 8)
+        v.tube([d * 0, d * 5.8], [0.12, 0.07], "mill_white", 8)
         for j in range(15):
             q = d * (1.3 + j * 0.31)
-            v.buis([q - n_ * 0.12, q + n_ * 0.98], 0.022, "mwit", 4)
+            v.tube([q - n_ * 0.12, q + n_ * 0.98], 0.022, "mill_white", 4)
         for w in (-0.12, 0.42, 0.98):
-            v.buis([d * 1.3 + n_ * w, d * 5.65 + n_ * w], 0.026, "mwit", 4)
+            v.tube([d * 1.3 + n_ * w, d * 5.65 + n_ * w], 0.026, "mill_white", 4)
         P = v.ring(
             [
                 d * 1.3 + n_ * 0.0 + Vector((0, 0.04, 0)),
@@ -513,33 +513,33 @@ def molen(X, Y):
             ]
         )
         v.f.append(tuple(P))
-        v.m.append(MN.index("zeil"))
-    w = obj("wieken", v.mesh("wieken"))
-    B = Matrix((zij, -e_, Vector((0, 0, 1)))).transposed().to_4x4()
+        v.m.append(MN.index("sail"))
+    w = obj("sails", v.mesh("sails"))
+    B = Matrix((side, -e_, Vector((0, 0, 1)))).transposed().to_4x4()
     B.translation = Vector((X, Y, 9.5)) + e_ * 1.75
     return w, B
 
 
-def landschap(BAN=(0,), BR=1.25, LN=0.05, WAT=((7, 0.9), (15, 1.6)), BOOM=52, MOL=(28, 36), grasx=(-5, 14)):
-    """Polder: fietspaden (BAN = y van elk pad), sloten, bomenrij, molen, gras. grasx = strook met losse sprieten in x; None = alleen vlak gras (voor hoge camera). Geeft draai(hoek) voor de wieken."""
+def landscape(LANES=(0,), BR=1.25, LN=0.05, DITCHES=((7, 0.9), (15, 1.6)), TREE_Y=52, MILL=(28, 36), grass_x=(-5, 14)):
+    """Polder: bike paths (LANES = y of each path), ditches, row of trees, windmill, grass. grass_x = range in x with separate blades of grass; None = flat grass only (for a high camera). Returns a function that turns the sails to an angle."""
     y = -600.0
-    for wy, h in WAT:
-        band(y, wy - h - 0.45, 0, 0, "gras")
-        band(wy - h - 0.45, wy - h, 0, -0.42, "oever")
-        band(wy + h, wy + h + 0.45, -0.42, 0, "oever")
-        band(wy - h - 0.3, wy + h + 0.3, -0.10, -0.10, "water")
+    for wy, h in DITCHES:
+        strip(y, wy - h - 0.45, 0, 0, "grass")
+        strip(wy - h - 0.45, wy - h, 0, -0.42, "bank")
+        strip(wy + h, wy + h + 0.45, -0.42, 0, "bank")
+        strip(wy - h - 0.3, wy + h + 0.3, -0.10, -0.10, "water")
         y = wy + h + 0.45
-    band(y, 1500, 0, 0, "gras")
-    for b in BAN:
-        band(b - BR, b + BR, 0.006, 0.006, "pad", -200, 400)
+    strip(y, 1500, 0, 0, "grass")
+    for b in LANES:
+        strip(b - BR, b + BR, 0.006, 0.006, "path", -200, 400)
         for s in (-1, 1):
-            band(b + s * (BR - 0.12) - LN, b + s * (BR - 0.12) + LN, 0.010, 0.010, "band", -200, 400)
-    WK, WB_ = molen(*MOL)
-    BM = [boom(z) for z in range(5)]
+            strip(b + s * (BR - 0.12) - LN, b + s * (BR - 0.12) + LN, 0.010, 0.010, "strip", -200, 400)
+    WK, WB_ = windmill(*MILL)
+    BM = [tree(z) for z in range(5)]
     for k in range(150):
         x = -150 + k * 3.6 + rs.rand() * 2.4
-        yy = BOOM + rs.rand() * 9
-        if math.hypot(x - MOL[0], yy - MOL[1]) < 7:
+        yy = TREE_Y + rs.rand() * 9
+        if math.hypot(x - MILL[0], yy - MILL[1]) < 7:
             continue
         s = 0.62 + 0.4 * rs.rand()
         obj(
@@ -555,35 +555,35 @@ def landschap(BAN=(0,), BR=1.25, LN=0.05, WAT=((7, 0.9), (15, 1.6)), BOOM=52, MO
         obj(
             "b",
             BM[rs.randint(5)],
-            Matrix.Translation((x, BOOM + 110 + rs.rand() * 50, 0))
+            Matrix.Translation((x, TREE_Y + 110 + rs.rand() * 50, 0))
             @ Matrix.Diagonal((s * 1.6, s * 1.6, s, 1)),
         )
-    # gras
-    if grasx:
-        xs = grasx
+    # grass
+    if grass_x:
+        xs = grass_x
         n = int(95000 * max(1, (xs[1] - xs[0] + 8) / 28))
         X = xs[0] - 4 + rs.rand(n) * (xs[1] - xs[0] + 8)
         Yy = np.where(rs.rand(n) < 0.72, -6 + rs.rand(n) * 9, 3 + rs.rand(n) * 17)
         ok = np.abs(Yy) > BR + 0.02
-        for wy, h in WAT:
+        for wy, h in DITCHES:
             ok &= np.abs(Yy - wy) > h + 0.12
         X, Yy = X[ok], Yy[ok]
         n = len(X)
-        lang = 0.75 + 0.5 * rs.rand(n) + 0.5 * np.sin(X * 1.3 + Yy * 0.8) * np.sin(Yy * 1.7 - X * 0.4) * 0.5
-        lang *= np.clip((np.abs(Yy) - BR) * 1.2 + 0.45, 0.45, 1)
-        strooi(
-            "gras",
+        length = 0.75 + 0.5 * rs.rand(n) + 0.5 * np.sin(X * 1.3 + Yy * 0.8) * np.sin(Yy * 1.7 - X * 0.4) * 0.5
+        length *= np.clip((np.abs(Yy) - BR) * 1.2 + 0.45, 0.45, 1)
+        scatter(
+            "grass",
             np.stack([X, Yy, np.zeros(n)], 1),
             np.stack([np.zeros(n), np.zeros(n), rs.rand(n) * 6.28], 1),
-            np.stack([0.9 + 0.4 * rs.rand(n)] * 2 + [lang], 1),
+            np.stack([0.9 + 0.4 * rs.rand(n)] * 2 + [length], 1),
             rs.randint(0, 4, n),
-            [pol(26, 0.105, 0.0024, 0.085, "spr") for _ in range(4)],
+            [tuft(26, 0.105, 0.0024, 0.085, "blade") for _ in range(4)],
             0.28,
         )
 
-        def bloem(m, r):
+        def flower(m, r):
             v = V()
-            v.buis([(0, 0, 0), (0.005, 0, 0.10)], 0.0016, "spr", 4)
+            v.tube([(0, 0, 0), (0.005, 0, 0.10)], 0.0016, "blade", 4)
             v.loft(
                 [
                     ((0.005, 0, 0.098), r * 0.5, r * 0.5),
@@ -594,9 +594,9 @@ def landschap(BAN=(0,), BR=1.25, LN=0.05, WAT=((7, 0.9), (15, 1.6)), BOOM=52, MO
                 n=10,
                 e=2,
             )
-            if m == "made":
-                v.bol((0.005, 0, 0.109), r * 0.4, "boter", 6)
-            return v.mesh("bl")
+            if m == "daisy":
+                v.ball((0.005, 0, 0.109), r * 0.4, "buttercup", 6)
+            return v.mesh("flower")
 
         n = 1500
         X = xs[0] - 4 + rs.rand(n) * (xs[1] - xs[0] + 8)
@@ -604,40 +604,40 @@ def landschap(BAN=(0,), BR=1.25, LN=0.05, WAT=((7, 0.9), (15, 1.6)), BOOM=52, MO
         ok = (np.abs(Yy) > BR + 0.15) & (np.sin(X * 0.9 + 2) * np.sin(Yy * 1.1 + X * 0.3) > 0.0)
         X, Yy = X[ok], Yy[ok]
         n = len(X)
-        strooi(
-            "bloem",
+        scatter(
+            "flower",
             np.stack([X, Yy, np.zeros(n)], 1),
             rs.rand(n, 3) * [0.3, 0.3, 6],
             np.full((n, 3), 1.0) * (0.8 + 0.5 * rs.rand(n, 1)),
             (rs.rand(n) < 0.35).astype(int),
-            [bloem("made", 0.013), bloem("boter", 0.012)],
+            [flower("daisy", 0.013), flower("buttercup", 0.012)],
             0.3,
         )
-    n = 9000 if grasx else 14000
-    X = (-30 if grasx else -100) + rs.rand(n) * (110 if grasx else 200)
+    n = 9000 if grass_x else 14000
+    X = (-30 if grass_x else -100) + rs.rand(n) * (110 if grass_x else 200)
     Yy = np.array(
         [
-            WAT[k][0] + s * (WAT[k][1] + 0.08 + 0.22 * r)
+            DITCHES[k][0] + s * (DITCHES[k][1] + 0.08 + 0.22 * r)
             for k, s, r in zip(rs.randint(0, 2, n), rs.choice([-1, 1], n, p=[0.1, 0.9]), rs.rand(n))
         ]
     )
     ok = np.sin(X * 0.5) + np.sin(X * 0.23 + Yy) > -0.5
     X, Yy = X[ok], Yy[ok]
     n = len(X)
-    strooi(
-        "riet",
+    scatter(
+        "reed",
         np.stack([X, Yy, np.full(n, -0.25)], 1),
         np.stack([np.zeros(n)] * 2 + [rs.rand(n) * 6], 1),
         np.full((n, 3), 1.0) * (0.6 + 0.6 * rs.rand(n, 1)),
         rs.randint(0, 3, n),
-        [pol(12, 0.75, 0.006, 0.12, "riet") for _ in range(3)],
+        [tuft(12, 0.75, 0.006, 0.12, "reed") for _ in range(3)],
         0.16,
     )
     return lambda h: setattr(WK, "matrix_world", WB_ @ rot((0, 1, 0), -h))
 
 
-# ---------- licht en lucht ----------
-def licht(richting=(0.50, 0.40, -0.62), energie=5.6, blauw=1.0):
+# ---------- light and sky ----------
+def lighting(direction=(0.50, 0.40, -0.62), energy=5.6, blue_extent=1.0):
     w = bpy.data.worlds.new("w")
     sc.world = w
     w.use_nodes = True
@@ -653,9 +653,9 @@ def licht(richting=(0.50, 0.40, -0.62), energie=5.6, blauw=1.0):
     E[0].color = (*HZ, 1)
     E[1].position = 0.75
     E[1].color = (0.09, 0.22, 0.55, 1)
-    e = E.new(0.12 * blauw)
+    e = E.new(0.12 * blue_extent)
     e.color = (0.46, 0.65, 0.86, 1)
-    e = E.new(0.3 * blauw)
+    e = E.new(0.3 * blue_extent)
     e.color = (0.22, 0.42, 0.75, 1)
     L.new(sx.outputs[2], r.inputs[0])
 
@@ -692,13 +692,13 @@ def licht(richting=(0.50, 0.40, -0.62), energie=5.6, blauw=1.0):
     mx.inputs[7].default_value = (1.0, 0.97, 0.93, 1)
     L.new(mx.outputs[2], bg.inputs[0])
     bg.inputs[1].default_value = 1.0
-    z = bpy.data.lights.new("zon", "SUN")
-    z.energy = energie
+    z = bpy.data.lights.new("sun", "SUN")
+    z.energy = energy
     z.color = (1, 0.86, 0.68)
     z.angle = math.radians(1.6)
-    zo = obj("zon", z)
-    ZON = Vector(richting)
-    zo.rotation_euler = ZON.to_track_quat("-Z", "Y").to_euler()
+    zo = obj("sun", z)
+    SUN = Vector(direction)
+    zo.rotation_euler = SUN.to_track_quat("-Z", "Y").to_euler()
     zo.location = (0, 0, 30)
 
 
@@ -714,20 +714,20 @@ def camera():
     return co, cd
 
 
-def richt(co, cd, look, dist, az, el, fstop, scherp=1.0, fov=45):
-    """Camera zoals in MuJoCo: kijkpunt, afstand, azimut, elevatie in graden."""
+def aim(co, cd, look, dist, az, el, fstop, focus=1.0, fov=45):
+    """Camera as in MuJoCo: point to look at, distance, azimuth and elevation in degrees."""
     a, e = math.radians(az), math.radians(el)
     r = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
     co.matrix_world = (
         Matrix.Translation(Vector(look) - r * dist) @ r.to_track_quat("-Z", "Y").to_matrix().to_4x4()
     )
     cd.angle = math.radians(fov)
-    cd.dof.focus_distance = dist * scherp
+    cd.dof.focus_distance = dist * focus
     cd.dof.aperture_fstop = fstop
 
 
-# ---------- renderinstellingen ----------
-def render_instellingen(belichting=0.25):
+# ---------- render settings ----------
+def render_settings(exposure=0.25):
     sc.render.engine = "BLENDER_EEVEE"
     E = sc.eevee
     E.taa_render_samples = int(os.environ.get("SAMP", "32"))
@@ -744,7 +744,7 @@ def render_instellingen(belichting=0.25):
     sc.render.fps = 24
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.view_settings.exposure = belichting
+    sc.view_settings.exposure = exposure
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.compression = 15
     sc.render.use_persistent_data = True

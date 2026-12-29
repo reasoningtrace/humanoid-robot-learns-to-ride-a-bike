@@ -1,4 +1,4 @@
-# Python 3.12.13. De regel hieronder haalt PyTorch voor CUDA 13.0 op.
+# Python 3.12.13. The line below gets PyTorch for CUDA 13.0.
 --extra-index-url https://download.pytorch.org/whl/cu130
 torch==2.14.1+cu130
 mujoco-core==4.2.0

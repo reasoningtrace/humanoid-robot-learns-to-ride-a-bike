@@ -1,86 +1,86 @@
 [
  {
-  "duw_newton": 0,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 0,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 50,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 50,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 100,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 100,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 150,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 150,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 200,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 200,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 250,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 250,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 300,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 300,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 400,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 400,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 500,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 500,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 600,
-  "duur_s": 0.2,
-  "geslaagd": 1000,
-  "gevallen": 0,
-  "van": 1000
+  "push_newton": 600,
+  "duration_s": 0.2,
+  "successful": 1000,
+  "fallen": 0,
+  "out_of": 1000
  },
  {
-  "duw_newton": 800,
-  "duur_s": 0.2,
-  "geslaagd": 0,
-  "gevallen": 1000,
-  "van": 1000
+  "push_newton": 800,
+  "duration_s": 0.2,
+  "successful": 0,
+  "fallen": 1000,
+  "out_of": 1000
  },
  {
-  "duw_newton": 1000,
-  "duur_s": 0.2,
-  "geslaagd": 0,
-  "gevallen": 1000,
-  "van": 1000
+  "push_newton": 1000,
+  "duration_s": 0.2,
+  "successful": 0,
+  "fallen": 1000,
+  "out_of": 1000
  }
 ]

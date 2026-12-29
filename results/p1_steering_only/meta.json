@@ -1,23 +1,23 @@
 {
  "args": {
-  "naam": "p1_alleen_sturen",
+  "name": "p1_steering_only",
   "envs": 1024,
   "iters": 150,
-  "stappen": 32,
-  "geen_trap": true,
-  "zaad": 1
+  "steps": 32,
+  "no_pedaling": true,
+  "seed": 1
  },
  "start": "2026-12-22T12:20:48",
- "opstarten_s": 6.05,
- "leren_s": 38.72,
- "stappen": 4915200,
- "gesimuleerd_uur": 27.31,
- "pogingen": 17260,
- "valpartijen": 9920,
- "geslaagd": 0,
- "eerste_geslaagde_ronde": null,
- "eerste_ronde_90pct": null,
- "render_slot_bij_start": false,
- "render_slot_bij_eind": false,
+ "startup_s": 6.05,
+ "training_s": 38.72,
+ "steps": 4915200,
+ "simulated_hours": 27.31,
+ "attempts": 17260,
+ "falls": 9920,
+ "successful": 0,
+ "first_successful_round": null,
+ "first_round_90pct": null,
+ "render_slot_at_start": false,
+ "render_slot_at_end": false,
  "vram_mb": 90
 }

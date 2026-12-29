@@ -1,25 +1,25 @@
-"""Instellingen van het leeralgoritme (PPO uit rsl_rl) en het laden van een model."""
+"""Settings of the learning algorithm (PPO from rsl_rl) and loading a model."""
 import torch
 
 
-def instellingen(rondes, stappen, zaad):
-    """Twee kleine netwerken van 64 bij 64: een dat kiest en een dat inschat hoe goed het gaat."""
-    netwerk = dict(
+def settings(rounds, steps, seed):
+    """Two small 64 by 64 networks: one that chooses and one that estimates how well it is going."""
+    network = dict(
         class_name="rsl_rl.models:MLPModel",
         hidden_dims=[64, 64],
         activation="elu",
         obs_normalization=False,
     )
-    toeval = {"class_name": "GaussianDistribution", "init_std": 0.5, "std_type": "scalar"}
+    noise = {"class_name": "GaussianDistribution", "init_std": 0.5, "std_type": "scalar"}
     return dict(
-        num_steps_per_env=stappen,
-        save_interval=10**9,                 # train.py bewaart de modellen zelf
-        seed=zaad,
+        num_steps_per_env=steps,
+        save_interval=10**9,                 # train.py saves the models itself
+        seed=seed,
         logger={"class_name": "tensorboard"},
         obs_groups={"actor": ["actor"], "critic": ["actor"]},
         check_for_nan=True,
-        actor={**netwerk, "distribution_cfg": toeval},
-        critic=dict(netwerk),
+        actor={**network, "distribution_cfg": noise},
+        critic=dict(network),
         algorithm=dict(
             class_name="rsl_rl.algorithms:PPO",
             value_loss_coef=1.0,
@@ -38,13 +38,13 @@ def instellingen(rondes, stappen, zaad):
     )
 
 
-def laad_netwerk(omgeving, pad):
-    """Bouw het netwerk op en vul het met de bewaarde gewichten."""
+def load_network(env, path):
+    """Build the network and fill it with the saved weights."""
     from rsl_rl.runners import OnPolicyRunner
 
-    runner = OnPolicyRunner(omgeving, instellingen(1, 8, 1), None, omgeving.device)
-    netwerk = runner.alg.get_policy()
-    bewaard = torch.load(pad, map_location=omgeving.device, weights_only=True)
-    netwerk.load_state_dict(bewaard["actor"])
-    netwerk.eval()
-    return netwerk
+    runner = OnPolicyRunner(env, settings(1, 8, 1), None, env.device)
+    network = runner.alg.get_policy()
+    saved = torch.load(path, map_location=env.device, weights_only=True)
+    network.load_state_dict(saved["actor"])
+    network.eval()
+    return network

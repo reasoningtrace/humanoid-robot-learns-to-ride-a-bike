@@ -1,21 +1,21 @@
 {
  "args": {
-  "naam": "p1",
+  "name": "p1",
   "envs": 1024,
   "iters": 150,
-  "stappen": 32,
-  "geen_trap": false,
-  "zaad": 1
+  "steps": 32,
+  "no_pedaling": false,
+  "seed": 1
  },
  "start": "2026-12-22T14:01:49",
- "opstarten_s": 39.2,
- "leren_s": 53.03,
- "stappen": 4915200,
- "gesimuleerd_uur": 27.31,
- "pogingen": 16836,
- "valpartijen": 8679,
- "geslaagd": 7132,
- "eerste_geslaagde_ronde": [
+ "startup_s": 39.2,
+ "training_s": 53.03,
+ "steps": 4915200,
+ "simulated_hours": 27.31,
+ "attempts": 16836,
+ "falls": 8679,
+ "successful": 7132,
+ "first_successful_round": [
   46,
   17.63,
   1507328,
@@ -27,7 +27,7 @@
   0.297,
   2.83
  ],
- "eerste_ronde_90pct": [
+ "first_round_90pct": [
   50,
   18.79,
   1638400,

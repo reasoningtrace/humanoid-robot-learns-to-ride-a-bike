@@ -1,198 +1,200 @@
-# Een robot leert fietsen
+# A humanoid robot learns to ride a bike
 
-*A simulated humanoid on a Dutch city bike learns to steer and pedal from scratch, with no motor, no training wheels and no example to copy. On one laptop, the first successful ride came after 12 seconds of training and 8,614 falls. This repository holds the code, the logs, the trained model and everything we simplified; the rest is in Dutch.*
+Can a robot in a simulation learn to ride an ordinary city bike on a laptop, without anyone showing it how? It has to steer and pedal by itself. A motor, training wheels or hidden support are not allowed.
 
-Bij de video [Ik leer een AI-robot fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc) van [Reasoning Trace](https://www.youtube.com/@reasoningtrace).
+On my laptop, the first successful ride came after 12 seconds of training and 8,614 falls. This repository has the code, the logs, the trained model and everything I simplified.
 
-![De robot op zijn omafiets](beeld/opening.jpg)
+![The robot on its Dutch city bike](images/opening.jpg)
 
-## Wat we wilden weten
+## What counts as success
 
-Kan een robot in een simulatie leren fietsen op een gewone laptop, zonder dat iemand hem voordoet hoe het moet? Hij moet zelf sturen en zelf trappen. Een motor, zijwieltjes of een verborgen steun zijn niet toegestaan.
+I wrote this down before the first training run with pedals. It is in [CRITERIA.json](CRITERIA.json) and the criteria have not changed since. You can't check that from this repository, so you will have to take my word for it.
 
-## De maatstaf
+- **An attempt** lasts 10 seconds. The bike starts out rolling at 1 meter per second, slightly tilted.
+- **A fall** is a lean of more than 45 degrees.
+- **A success** is 10 seconds without falling and at least 20 meters forward.
+- **The final test** is 1,000 new attempts in which the robot no longer learns anything.
 
-Voor de eerste training met trappen hebben we opgeschreven wanneer het telt. Dat staat in [MAATSTAF.json](MAATSTAF.json) en is daarna niet aangepast. Aan deze repo kun je dat niet controleren; daarin moet je ons geloven.
+## Results
 
-- **Een poging** duurt 10 seconden. De fiets begint rollend op 1 meter per seconde, een beetje scheef.
-- **Een val** is een helling van meer dan 45 graden.
-- **Geslaagd** is 10 seconden niet vallen en minstens 20 meter vooruitkomen.
-- **De eindtest** is 1.000 nieuwe pogingen, waarbij de robot niets meer leert.
+1,024 bikes practiced at the same time. I did the training three times, each time with different random numbers (the seed).
 
-## De uitslag
-
-Er oefenden 1.024 fietsen tegelijk. We hebben de training drie keer gedaan, steeds met andere toevalsgetallen (het zaad).
-
-| Training | Eerste geslaagde rit | Minstens 90% slaagt | Valpartijen | Eindtest |
+| Training run | First successful ride | At least 90% succeed | Falls, all bikes together | Final test |
 |---|---|---|---|---|
-| p1 (zaad 1), deze zie je in de video | na 12,1 s | na 17,3 s | 8.614 | 1.000 van 1.000 |
-| p2 (zaad 2) | na 12,3 s | na 14,3 s | 7.417 | 1.000 van 1.000 |
-| p2 (zaad 3) | na 9,5 s | na 14,0 s | 6.687 | 1.000 van 1.000 |
+| p1 (seed 1), the one in the video | after 12.1 s | after 17.3 s | 8,614 | 1,000 of 1,000 |
+| p2 (seed 2) | after 12.3 s | after 14.3 s | 7,417 | 1,000 of 1,000 |
+| p2 (seed 3) | after 9.5 s | after 14.0 s | 6,687 | 1,000 of 1,000 |
 
-De seconden zijn echte kloktijd, zonder de ongeveer 6 seconden opstarten. In die 12,1 seconden zat 6,2 uur aan gesimuleerd fietsen, over alle fietsen bij elkaar. Training p1 liep in totaal 43,3 seconden. Na de eerste geslaagde rit viel er in p1 geen enkele fiets meer. De twee p2-trainingen waren korter: 60 rondes in plaats van 150.
+The seconds are real clock time, without the roughly 6 seconds of startup. Those 12.1 seconds held 6.2 hours of simulated riding, across all bikes together. Run p1 took 43.3 seconds in total. After the first successful ride, not a single bike fell in p1. The two p2 runs were shorter: 60 rounds instead of 150.
 
-In de eindtest trapte p1 gemiddeld 60 watt en reed hij na 10 seconden 3,5 meter per seconde. Dat zijn medianen over de 1.000 pogingen.
+In the final test, p1 pedaled at 60 watts and was going 3.5 meters per second after 10 seconds. Those are medians over the 1,000 attempts.
 
-### Ligt het echt aan het leren?
+### Is it really the learning?
 
-| Vergelijking | Geslaagd van 1.000 | Wat er gebeurt |
+| Comparison | Successful out of 1,000 | What happens |
 |---|---|---|
-| Ongetraind netwerk | 0 | valt na 1,3 s |
-| Niets doen | 0 | valt na 1,3 s |
-| Willekeurig sturen en trappen | 0 | valt na 1,3 s |
-| Getrainde robot, trapkracht op nul | 0 | valt altijd, na 4,6 s |
-| Robot die alleen leerde sturen | 0 | blijft overeind, maar rolt uit na 5 meter |
+| Untrained network | 0 | falls after 1.3 s |
+| Doing nothing | 0 | falls after 1.3 s |
+| Steering and pedaling at random | 0 | falls after 1.3 s |
+| Trained robot, pedal force set to zero | 0 | always falls, after 4.6 s |
+| Robot that only learned to steer | 0 | stays up, but rolls to a stop after 5 meters |
 
-De laatste regel is belangrijk: zonder trappen val je dus niet altijd binnen 10 seconden. Je komt alleen niet ver.
+The last row matters: without pedaling you don't always fall within 10 seconds. You just don't get far.
 
-### Een duw opzij
+### A push from the side
 
-Na 4 seconden kreeg de romp 0,2 seconde lang een duw van opzij. Dat had de robot nooit geoefend. Van 50 tot en met 600 newton bleven alle 1.000 fietsen overeind. Bij 800 en 1.000 newton viel alles. Tussen 600 en 800 hebben we niet gemeten.
+After 4 seconds, the torso got a sideways push for 0.2 seconds. The robot had never practiced that. From 50 up to and including 600 newtons, all 1,000 bikes stayed up. At 800 and 1,000 newtons, all of them fell. I did not measure between 600 and 800.
 
-## Wat er in deze repo staat
+## What is simplified
 
-| Map of bestand | Inhoud |
-|---|---|
-| `code/fiets.py` | de fiets, de robot, de natuurkunde en de beloning |
-| `code/leerinstellingen.py` | instellingen van het leeralgoritme |
-| `code/train.py` | de training |
-| `code/evalueer.py` | de eindtest en de vergelijkingen |
-| `code/duwtest.py` | de duw opzij |
-| `model/` | het netwerk van p1 na ronde 0 (ongetraind), 20 en 150 (klaar) |
-| `resultaten/` | logboek (`log.csv`) en samenvatting (`meta.json`) per training, alle uitslagen in `eval/`, en onze herhaling in `p1_nagedaan/` |
-| `blender/` | de scripts waarmee de beelden zijn getekend, en `orde.npy`: welke fiets waar in het veld staat |
-| `beeld/` | drie beelden |
+- The robot is a 35-kilo block fixed to the saddle. It can't fall off and it can't move its body along.
+- Arms and legs are not part of the simulation. The robot steers and pedals through two numbers: a steering angle and a force on the pedals.
+- The pedal force is the same all the way around. A person has a dead spot, this robot doesn't. There is no freewheel either.
+- The force is capped at 40 newton meters and 200 watts.
+- It starts out rolling. It can't get on the bike or ride off from a standstill.
+- The road is flat, straight and dry. There is no wind.
+- It is given its exact lean, heading and speed. It doesn't have to see anything.
+- This is a simulation. I have not tried it on a real robot.
 
-De bestanden in `resultaten/` komen uit onze oorspronkelijke proef, behalve `p1_nagedaan/`. Daarom staan er nog oude mapnamen in, zoals `trappen/runs/`. Het bestand `p1_0020.json` is de uitslag van p1 na ronde 20. De kolom `render_slot` laat zien of er tegelijk een render op de videokaart liep; in deze trainingen was dat nooit zo. De opgeschoonde code schrijft die kolom niet meer.
+## What went wrong
 
-## Zelf nadoen
+- **Picking up a block.** This was the first plan, with a robot arm. After nine training runs there was no proven success. Three of them got the final test, all three with 0 of 1,000.
+- **Handlebars that were almost locked.** In the first bike version, still with a motor, 27% succeeded. The steering limit was written in radians, but MuJoCo read degrees. So the handlebars could only turn 1 degree.
+- **Riding with a motor.** After that fix it succeeded 1,000 out of 1,000 times, after 7.8 seconds of learning. But a bike that drives itself is a scooter. So I started over, with pedals.
+- **A push that never arrived.** In the first push test, the air resistance overwrote the push, so nothing had been pushed at all. I threw that measurement away and did it again.
 
-Je hebt een NVIDIA-videokaart nodig. Wij gebruikten:
+![An untrained attempt, after the fall](images/fall.jpg)
 
-- laptop met een GeForce RTX 5070 Ti (driver 621.24), AMD Ryzen AI 9 HX 370 en 32 GB geheugen
-- Windows 11 en Python 3.12.13
-- de versies in [requirements.txt](requirements.txt)
-- Blender 5.1 voor de beelden
+The code of the block test and the motor version is not in this repository.
 
-Voer alles uit vanuit de hoofdmap van deze repo.
+## Try it yourself
+
+You need an NVIDIA graphics card. I used:
+
+- a laptop with a GeForce RTX 5070 Ti (driver 621.24), an AMD Ryzen AI 9 HX 370 and 32 GB of memory
+- Windows 11 and Python 3.12.13
+- the versions in [requirements.txt](requirements.txt)
+- Blender 5.1 for the pictures
+
+Run everything from the main folder of this repository.
 
 ```
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
-python code/train.py --naam p1
-python code/evalueer.py --model uitvoer/runs/p1/model_0150.pt
+python code/train.py --name p1
+python code/evaluate.py --model output/runs/p1/model_0150.pt
 ```
 
-Op Linux is de tweede regel `source .venv/bin/activate`. Dat hebben we niet geprobeerd.
+On Linux the second line is `source .venv/bin/activate`. I have not tried that.
 
-De andere trainingen en tests:
+The other training runs and tests:
 
 ```
-python code/train.py --naam p2_zaad2 --zaad 2 --iters 60
-python code/train.py --naam p2_zaad3 --zaad 3 --iters 60
-python code/train.py --naam alleen_sturen --geen_trap
+python code/train.py --name p2_seed2 --seed 2 --iters 60
+python code/train.py --name p2_seed3 --seed 3 --iters 60
+python code/train.py --name steering_only --no_pedaling
 
-python code/evalueer.py --stuur recht
-python code/evalueer.py --stuur toeval
-python code/evalueer.py --model model/p1_ronde_000.pt
-python code/evalueer.py --model model/p1_ronde_150.pt --geen_trap
-python code/evalueer.py --model uitvoer/runs/alleen_sturen/model_0150.pt --geen_trap
-python code/duwtest.py
+python code/evaluate.py --controller straight
+python code/evaluate.py --controller random
+python code/evaluate.py --model model/p1_round_000.pt
+python code/evaluate.py --model model/p1_round_150.pt --no_pedaling
+python code/evaluate.py --model output/runs/steering_only/model_0150.pt --no_pedaling
+python code/push_test.py
 ```
 
-Zonder NVIDIA-kaart kun je het bijgeleverde model wel testen, op de processor: `python code/evalueer.py --model model/p1_ronde_150.pt --n 8 --apparaat cpu`.
+Without an NVIDIA card you can still test the included model on the processor: `python code/evaluate.py --model model/p1_round_150.pt --n 8 --device cpu`.
 
-### Wat er bij ons uitkwam toen we het nadeden
+### What happened when I repeated it
 
-We hebben deze repo zelf nagedaan op dezelfde laptop, met een nieuwe, lege omgeving en de opgeschoonde code. Beide keren zaad 1:
+I repeated the test on the same laptop, with a new, empty environment and the cleaned-up code. Seed 1 both times:
 
-| | Oorspronkelijke proef | Nagedaan |
+| | Original test | Repeat |
 |---|---|---|
-| Eerste geslaagde rit | na 12,1 s (ronde 34) | na 17,6 s (ronde 46) |
-| Minstens 90% slaagt | na 17,3 s | na 18,8 s |
-| Valpartijen | 8.614 | 8.679 |
-| Hele training | 43,3 s | 53,0 s |
-| Eindtest | 1.000 van 1.000 | 1.000 van 1.000 |
-| Vermogen in de eindtest | 60 W | 53 W |
-| Snelheid na 10 seconden | 3,5 m/s | 3,1 m/s |
+| First successful ride | after 12.1 s (round 34) | after 17.6 s (round 46) |
+| At least 90% succeed | after 17.3 s | after 18.8 s |
+| Falls | 8,614 | 8,679 |
+| Whole training run | 43.3 s | 53.0 s |
+| Final test | 1,000 of 1,000 | 1,000 of 1,000 |
+| Power in the final test | 60 W | 53 W |
+| Speed after 10 seconds | 3.5 m/s | 3.1 m/s |
 
-De robot leert het dus opnieuw, maar niet in precies dezelfde tijd. Verwacht dat bij jou ook. Leertijd hangt af van je computer, en een videokaart telt niet altijd in dezelfde volgorde op, waardoor een training anders kan lopen. Een geslaagde rit na 12 seconden is wat wij een keer maten, geen vast getal. De cijfers staan in `resultaten/p1_nagedaan/`.
+So the robot learns it again, but not in exactly the same time. Expect the same on your machine. Learning time depends on your computer, and a graphics card does not always add numbers in the same order, so a run can go differently. A successful ride after 12 seconds is what I measured once, not a fixed number. The figures are in `results/p1_repeat/`.
 
-De eerste keer duurt het opstarten langer, bij ons 39 seconden, omdat Warp dan zijn rekencode nog moet maken.
+Startup takes longer the first time, 39 seconds for me, because Warp still has to build its code.
 
-**Over de code.** We hebben de code na de proef leesbaar gemaakt. De oude en de nieuwe versie zijn op de processor naast elkaar gezet: het model was gelijk, en in drie reeksen van 260 besluiten met 16 fietsen kwam er exact hetzelfde uit. Daarna is met de nieuwe code een volledige training met eindtest gedraaid, zie de tabel hierboven. De andere twee zaden, de training met alleen sturen en de volledige duwtest zijn niet opnieuw gedraaid. Van de Blender-scripts zijn twee losse beelden opnieuw gemaakt: de val en het vallende veld.
+**About the code.** I made the code readable after the test. The old and new versions were compared side by side on the processor: the model was the same, and three series of 260 decisions with 16 bikes gave exactly the same outcome. After that, one full training run with final test was done with the new code, see the table above. The other two seeds and the steering-only training were not repeated. Of the Blender scripts, two single pictures were made again: the fall and the toppling field.
 
-## Wat vereenvoudigd is
+The code and data were in Dutch at first. File, folder, field and run names were translated on 29 December 2026; the numbers and the model files are unchanged. After the translation, the final test and the push test with the included model gave the same results as before. The Dutch version is in the git history.
 
-- De robot is een blok van 35 kilo dat vastzit op het zadel. Hij kan er niet af vallen en niet meebewegen met zijn lijf.
-- Armen en benen doen niet mee in de simulatie. De robot stuurt en trapt via twee getallen: een stuurhoek en een kracht op de trappers.
-- De trapkracht is de hele omwenteling gelijk. Een mens heeft een dood punt, deze robot niet. Er is ook geen vrijloop.
-- De kracht is begrensd op 40 newtonmeter en 200 watt.
-- Hij begint rollend. Zelf opstappen en wegrijden uit stilstand kan hij niet.
-- De weg is vlak, recht en droog. Er is geen wind.
-- Hij krijgt zijn helling, koers en snelheid exact door. Hij hoeft niets te zien.
-- Dit is een simulatie. We hebben het niet op een echte robot geprobeerd.
+## What is in this repository
 
-## Hoe de beelden zijn gemaakt
+| Folder or file | Contents |
+|---|---|
+| `code/bike.py` | the bike, the robot, the physics and the reward |
+| `code/ppo_config.py` | settings of the learning algorithm |
+| `code/train.py` | the training |
+| `code/evaluate.py` | the final test and the comparisons |
+| `code/push_test.py` | the sideways push |
+| `model/` | the network of p1 after round 0 (untrained), 20 and 150 (finished) |
+| `results/` | a log (`log.csv`) and summary (`meta.json`) per training run, all test results in `eval/`, and my repeat in `p1_repeat/` |
+| `blender/` | the scripts that drew the pictures, and `order.npy`: which bike stands where in the field |
+| `images/` | three pictures |
 
-De simulatie slaat van elke fiets 50 keer per seconde de stand op. De Blender-scripts zetten die standen om in beeld. Er is geen val nagespeeld en in de scripts loopt alles op echte snelheid. Wel hebben we gekozen en neergezet:
+The files in `results/` come from the original test, except `p1_repeat/`. That is why they mention folders that are not in this repository, such as `pedaling/runs/`. The file `p1_0020.json` is the result of p1 after round 20. The column `render_slot` shows whether a render was running on the graphics card at the same time; in these runs that was never the case. The cleaned-up code no longer writes that column.
 
-- **Benen en armen** zijn getekend. De voeten volgen de trappers uit de simulatie.
-- **De opening** is poging 324 van het netwerk na ronde 20. Die is uitgezocht omdat de robot lang slingert. Het shot stopt na 6,25 seconden; na 6,38 seconden is hij gevallen.
-- **De val** is poging 22 van het ongetrainde netwerk. Die valt na 1,28 seconden, precies de mediaan van de 1.000 pogingen.
-- **De start** (shot `start`) is poging 843 na ronde 20. Het shot stopt voordat hij valt, na 3,52 seconden rijden.
-- **De rit langs de molen** is poging 350 van het getrainde netwerk.
-- **Het veld** bestaat uit 1.024 echte pogingen. Elke fiets is los gesimuleerd en daarna in het veld gezet, dus ze kunnen elkaar niet raken. We hebben ze op valmoment neergezet: wie het eerst valt, staat het dichtst bij de camera. De valtijden zelf zijn niet veranderd.
-- **Stilstand voor het vertrek** is de bevroren beginstand. In de simulatie rolt de fiets dan al.
+## How the pictures were made
 
-![Het veld met 1.024 fietsen](beeld/veld.jpg)
+The simulation saves the position of every bike 50 times per second. The Blender scripts turn those positions into pictures. No fall was staged, and in the scripts everything runs at real speed. These things were chosen or added:
 
-De opgeslagen standen zijn te groot voor deze repo. Zo maak je ze zelf:
+- **Legs and arms** are drawn. The feet follow the pedals from the simulation.
+- **The opening** is attempt 324 of the network after round 20. I picked it because the robot wobbles for a long time. The shot stops after 6.25 seconds; after 6.38 seconds it has fallen.
+- **The fall** is attempt 22 of the untrained network. It falls after 1.28 seconds, exactly the median of the 1,000 attempts.
+- **The start** (shot `start`) is attempt 843 after round 20. The shot stops before it falls, after 3.52 seconds of riding.
+- **The ride past the windmill** is attempt 350 of the trained network.
+- **The field** is 1,024 real attempts. Each bike was simulated on its own and then placed in the field, so they can't hit each other. They are arranged by when they fall: the first to fall stands closest to the camera. The fall times themselves were not changed.
+- **Standing still before the departure** is the frozen starting position. In the simulation the bike is already rolling at that point.
 
-```
-python code/evalueer.py --model model/p1_ronde_000.pt --uit p1_0000
-python code/evalueer.py --model model/p1_ronde_020.pt --uit p1_0020
-python code/evalueer.py --model model/p1_ronde_150.pt --uit p1_0150
-python code/evalueer.py --model model/p1_ronde_000.pt --n 1024 --uit veld_0000
-python code/evalueer.py --model model/p1_ronde_150.pt --n 1024 --uit veld_0150
+![The field with 1,024 bikes](images/field.jpg)
 
-blender -b --python blender/fietsproef.py -- val film
-```
-
-Elk `.npz`-bestand bevat `Q` (de standen: tijdstap, fiets, 11 getallen), `goed` (geslaagd of niet) en `valt` (het moment van vallen). Blender maakt losse beelden. Een filmpje maak je daarna met ffmpeg:
+The saved positions are too large for this repository. You can make them yourself:
 
 ```
-ffmpeg -framerate 24 -i blender/frames/val/%04d.png -c:v libx264 -crf 12 -pix_fmt yuv420p val.mp4
+python code/evaluate.py --model model/p1_round_000.pt --out p1_0000
+python code/evaluate.py --model model/p1_round_020.pt --out p1_0020
+python code/evaluate.py --model model/p1_round_150.pt --out p1_0150
+python code/evaluate.py --model model/p1_round_000.pt --n 1024 --out field_0000
+python code/evaluate.py --model model/p1_round_150.pt --n 1024 --out field_0150
+
+blender -b --python blender/bike_shots.py -- fall film
 ```
 
-## Wat mislukte
+Each `.npz` file contains `Q` (the positions: time step, bike, 11 numbers), `success` (successful or not) and `fall_time` (the moment of falling). Blender makes separate pictures. You can turn them into a clip with ffmpeg:
 
-- **Een blokje oppakken.** Dit was ons eerste plan, met een robotarm. Na negen trainingen hadden we geen bewezen succes. Drie ervan kregen de eindtest, alle drie met 0 van 1.000.
-- **Een stuur dat bijna vastzat.** In de eerste fietsversie, nog met motor, slaagde 27%. De grens van het stuur stond in radialen, maar MuJoCo las graden. Het stuur kon daardoor maar 1 graad draaien.
-- **Fietsen met een motor.** Na die reparatie slaagde hij 1.000 van de 1.000 keer, al na 7,8 seconden leren. Maar een fiets die zichzelf aandrijft is een scooter. Daarom zijn we opnieuw begonnen, met trappers.
-- **Een duw die niet aankwam.** Bij de eerste duwtest overschreef de luchtweerstand de duw. Er was dus nooit geduwd. Die meting is weggegooid en opnieuw gedaan.
+```
+ffmpeg -framerate 24 -i blender/frames/fall/%04d.png -c:v libx264 -crf 12 -pix_fmt yuv420p fall.mp4
+```
 
-![Een ongetrainde poging, na de val](beeld/val.jpg)
+## Sources
 
-De code van de blokjesproef en de motorversie zit niet in deze repo.
-
-## Bronnen
-
-| Wat | Versie | Licentie |
+| What | Version | License |
 |---|---|---|
-| [MuJoCo](https://github.com/google-deepmind/mujoco), natuurkunde | 4.2.0 | Apache-2.0 |
-| [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp), MuJoCo op de videokaart | 4.2.0 | Apache-2.0 |
+| [MuJoCo](https://github.com/google-deepmind/mujoco), physics | 4.2.0 | Apache-2.0 |
+| [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp), MuJoCo on the graphics card | 4.2.0 | Apache-2.0 |
 | [NVIDIA Warp](https://github.com/NVIDIA/warp) | 1.20.1 | Apache-2.0 |
-| [rsl_rl](https://github.com/leggedrobotics/rsl_rl), het leeralgoritme | 5.5.2 | BSD-3-Clause |
-| [PyTorch](https://github.com/pytorch/pytorch) | 2.14.1 | BSD-3-Clause, met delen onder andere licenties |
-| [Blender](https://www.blender.org), de beelden | 5.1 | GPL |
+| [rsl_rl](https://github.com/leggedrobotics/rsl_rl), the learning algorithm | 5.5.2 | BSD-3-Clause |
+| [PyTorch](https://github.com/pytorch/pytorch) | 2.14.1 | BSD-3-Clause, with parts under other licenses |
+| [Blender](https://www.blender.org), the pictures | 5.1 | GPL |
 
-Het leeralgoritme heet PPO: Schulman en anderen, [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347), 2017.
+The learning algorithm is called PPO: Schulman and others, [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347), 2017.
 
-Fiets, robot en landschap zijn eigen vormen. Er zijn geen modellen van anderen gebruikt.
+The bike, robot and landscape are original shapes. No models by others were used.
 
-## Licentie
+## License
 
-Code, meetgegevens, model en beelden vallen onder de [MIT-licentie](LICENSE).
+Code, measurements, model and pictures are available under the [MIT license](LICENSE).
+
+## Video
+
+This test is part of a video by [Reasoning Trace](https://www.youtube.com/@reasoningtrace): [Ik leer een AI-robot fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc). The video is in Dutch.

@@ -1,11 +1,11 @@
-"""De eindtest: 1.000 nieuwe pogingen, zonder leren en zonder toeval in de keuzes.
+"""The final test: 1,000 new attempts, without learning and without randomness in the choices.
 
-    python code/evalueer.py --model model/p1_ronde_150.pt --uit p1_0150
-    python code/evalueer.py --stuur recht            niets doen
-    python code/evalueer.py --stuur toeval           willekeurig sturen en trappen
+    python code/evaluate.py --model model/p1_round_150.pt --out p1_0150
+    python code/evaluate.py --controller straight      do nothing
+    python code/evaluate.py --controller random        steer and pedal at random
 
-Met --uit komen er twee bestanden in uitvoer/eval/: een .json met de uitslag en een
-.npz met elke stand van elke fiets. Die .npz is groot en is nodig voor de beelden.
+With --out you get two files in output/eval/: a .json with the result and an .npz
+with every position of every bike. That .npz is large and is needed for the pictures.
 """
 import argparse
 import json
@@ -14,93 +14,93 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from fiets import BESLUITEN, MIN_AFSTAND, FietsOmgeving
-from leerinstellingen import laad_netwerk
+from bike import DECISIONS, MIN_DISTANCE, BikeEnv
+from ppo_config import load_network
 
-UITVOER = Path(__file__).resolve().parent.parent / "uitvoer" / "eval"
+OUTPUT = Path(__file__).resolve().parent.parent / "output" / "eval"
 
 
-def lees_opties():
+def read_options():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model")
-    p.add_argument("--stuur", default="net", choices=["net", "recht", "toeval"])
-    p.add_argument("--geen_trap", action="store_true", help="zet de trapkracht op nul")
-    p.add_argument("--n", type=int, default=1000, help="aantal pogingen")
-    p.add_argument("--zaad", type=int, default=12345)
-    p.add_argument("--uit", help="naam van de uitvoerbestanden")
-    p.add_argument("--apparaat", default="cuda:0", help="cuda:0, of cpu (traag)")
-    opties = p.parse_args()
-    if opties.stuur == "net" and not opties.model:
-        p.error("geef --model, of kies --stuur recht of --stuur toeval")
-    return opties
+    p.add_argument("--controller", default="net", choices=["net", "straight", "random"])
+    p.add_argument("--no_pedaling", action="store_true", help="set the pedal force to zero")
+    p.add_argument("--n", type=int, default=1000, help="number of attempts")
+    p.add_argument("--seed", type=int, default=12345)
+    p.add_argument("--out", help="name of the output files")
+    p.add_argument("--device", default="cuda:0", help="cuda:0, or cpu (slow)")
+    options = p.parse_args()
+    if options.controller == "net" and not options.model:
+        p.error("give --model, or choose --controller straight or --controller random")
+    return options
 
 
-def rijd(omgeving, netwerk, stuur):
-    """Laat alle fietsen tien seconden rijden. Geeft standen, valtijden en grootste helling."""
-    n, apparaat = omgeving.num_envs, omgeving.device
-    waarneming = omgeving.get_observations()
-    standen = [omgeving.stand.cpu().numpy().copy()]
-    valtijd = torch.full((n,), float("inf"), device=apparaat)
-    grootste_helling = torch.zeros(n, device=apparaat)
+def ride(env, network, controller):
+    """Let all bikes ride for ten seconds. Returns positions, fall times and largest lean."""
+    n, device = env.num_envs, env.device
+    observation = env.get_observations()
+    poses = [env.pose.cpu().numpy().copy()]
+    fall_time = torch.full((n,), float("inf"), device=device)
+    largest_lean = torch.zeros(n, device=device)
     with torch.inference_mode():
-        for t in range(BESLUITEN):
-            if netwerk:
-                actie = netwerk(waarneming, stochastic_output=False)
-            elif stuur == "toeval":
-                actie = torch.rand(n, 2, device=apparaat) * 2 - 1
+        for t in range(DECISIONS):
+            if network:
+                action = network(observation, stochastic_output=False)
+            elif controller == "random":
+                action = torch.rand(n, 2, device=device) * 2 - 1
             else:
-                actie = torch.zeros(n, 2, device=apparaat)
-            lag_al = omgeving.gevallen.clone()
-            waarneming, *_ = omgeving.step(actie)
-            valtijd[omgeving.gevallen & ~lag_al] = (t + 1) * 0.02
-            standen.append(omgeving.stand.cpu().numpy().copy())
-            if t >= 100:                     # na 2 seconden
-                helling = omgeving.helling_en_koers()[0].abs()
-                grootste_helling = torch.maximum(grootste_helling, helling)
-    return np.array(standen), valtijd.cpu().numpy(), grootste_helling.cpu().numpy()
+                action = torch.zeros(n, 2, device=device)
+            already_down = env.fallen.clone()
+            observation, *_ = env.step(action)
+            fall_time[env.fallen & ~already_down] = (t + 1) * 0.02
+            poses.append(env.pose.cpu().numpy().copy())
+            if t >= 100:                     # after 2 seconds
+                lean = env.lean_and_heading()[0].abs()
+                largest_lean = torch.maximum(largest_lean, lean)
+    return np.array(poses), fall_time.cpu().numpy(), largest_lean.cpu().numpy()
 
 
-def mediaan(waarden, cijfers):
-    """Afgeronde mediaan, of None als er niets te meten is."""
-    return round(float(np.median(waarden)), cijfers) if len(waarden) else None
+def median(values, digits):
+    """Rounded median, or None if there is nothing to measure."""
+    return round(float(np.median(values)), digits) if len(values) else None
 
 
 def main():
-    opties = lees_opties()
-    omgeving = FietsOmgeving(opties.n, opties.zaad, toets=True,
-                             zonder_trappen=opties.geen_trap, apparaat=opties.apparaat)
-    torch.manual_seed(opties.zaad)
-    netwerk = laad_netwerk(omgeving, opties.model) if opties.stuur == "net" else None
-    standen, valtijd, grootste_helling = rijd(omgeving, netwerk, opties.stuur)
+    options = read_options()
+    env = BikeEnv(options.n, options.seed, test=True,
+                  no_pedaling=options.no_pedaling, device=options.device)
+    torch.manual_seed(options.seed)
+    network = load_network(env, options.model) if options.controller == "net" else None
+    poses, fall_time, largest_lean = ride(env, network, options.controller)
 
-    gevallen = omgeving.gevallen.cpu().numpy()
-    afstand, zijwaarts = standen[-1][:, 0], standen[-1][:, 1]
-    geslaagd = ~gevallen & (afstand >= MIN_AFSTAND)
-    vermogen = omgeving.arbeid.cpu().numpy() / 10
-    eindsnelheid = omgeving.snelheid[:, 0].cpu().numpy()
+    fallen = env.fallen.cpu().numpy()
+    distance, sideways = poses[-1][:, 0], poses[-1][:, 1]
+    successful = ~fallen & (distance >= MIN_DISTANCE)
+    power = env.work.cpu().numpy() / 10
+    final_speed = env.velocity[:, 0].cpu().numpy()
 
-    uitslag = dict(
-        stuur=opties.stuur,
-        geen_trap=opties.geen_trap,
-        model=opties.model,
-        pogingen=opties.n,
-        zaad=opties.zaad,
-        geslaagd=int(geslaagd.sum()),
-        pct=round(100 * geslaagd.mean(), 1),
-        gevallen=int(gevallen.sum()),
-        overeind_maar_geen_20m=int((~gevallen & ~geslaagd).sum()),
-        mediane_tijd_tot_val_s=mediaan(valtijd[gevallen], 2),
-        gem_vermogen_W=mediaan(vermogen[geslaagd], 1),
-        eindsnelheid_ms=mediaan(eindsnelheid[geslaagd], 2),
-        mediaan_afstand_m=mediaan(afstand, 1),
-        zijafwijking_mediaan_m=mediaan(abs(zijwaarts[geslaagd]), 2),
-        max_helling_na_2s_mediaan_graden=mediaan(np.degrees(grootste_helling[geslaagd]), 1),
+    result = dict(
+        controller=options.controller,
+        no_pedaling=options.no_pedaling,
+        model=options.model,
+        attempts=options.n,
+        seed=options.seed,
+        successful=int(successful.sum()),
+        pct=round(100 * successful.mean(), 1),
+        fallen=int(fallen.sum()),
+        upright_but_under_20m=int((~fallen & ~successful).sum()),
+        median_time_to_fall_s=median(fall_time[fallen], 2),
+        median_avg_power_W=median(power[successful], 1),
+        median_final_speed_ms=median(final_speed[successful], 2),
+        median_distance_m=median(distance, 1),
+        median_sideways_drift_m=median(abs(sideways[successful]), 2),
+        median_max_lean_after_2s_deg=median(np.degrees(largest_lean[successful]), 1),
     )
-    print(json.dumps(uitslag, indent=1))
-    if opties.uit:
-        UITVOER.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(UITVOER / f"{opties.uit}.npz", Q=standen, goed=geslaagd, valt=valtijd)
-        (UITVOER / f"{opties.uit}.json").write_text(json.dumps(uitslag, indent=1), encoding="utf-8")
+    print(json.dumps(result, indent=1))
+    if options.out:
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(OUTPUT / f"{options.out}.npz", Q=poses, success=successful, fall_time=fall_time)
+        (OUTPUT / f"{options.out}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
-{"vastgelegd": "22 dec 2026, voor de eerste training met trappen. Wordt niet achteraf bijgesteld.",
- "poging": "10 seconden. Start: 1,0 m/s (3,6 km/u) rollend, crank in willekeurige stand, scheefstand, koers en stuur willekeurig tot 4 graden",
- "val": "fiets helt meer dan 45 graden over",
- "geslaagd": "10 seconden niet gevallen EN na 10 seconden minstens 20 meter vooruit in de startrichting",
- "eindtest": "1.000 nieuwe pogingen, zaad 12345, zonder leren, zonder ruis",
- "nulmetingen": ["ongetraind netwerk", "niets doen (stuur recht, niet trappen)", "willekeurig sturen en trappen", "getraind model met trapkracht op nul", "apart getraind model dat alleen mag sturen: goed sturen zonder trappen"],
- "aandrijving": "netwerk kiest koppel op de crank, 0 tot 40 Nm en nooit meer dan 200 watt; crank zit met vaste overbrenging 2,3 aan het achterwiel (ongeveer 5 m per omwenteling). Geen motor, geen vaste snelheid.",
- "weerstand": "rolweerstand 1,0 Nm per wiel (samen ongeveer 5,7 N, coefficient 0,010) en luchtweerstand 0,36 x snelheid in het kwadraat (N)",
- "als_1_ms_niet_lukt": "hogere startsnelheid als aparte variant, met vermelding van de mislukte variant"}
+{"recorded": "22 Dec 2026, before the first training run with pedals. Will not be adjusted afterwards.",
+ "attempt": "10 seconds. Start: rolling at 1.0 m/s (3.6 km/h), crank in a random position, lean, heading and steering random up to 4 degrees",
+ "fall": "bike leans more than 45 degrees",
+ "success": "10 seconds without falling AND after 10 seconds at least 20 meters ahead in the starting direction",
+ "final_test": "1,000 new attempts, seed 12345, no learning, no noise",
+ "baselines": ["untrained network", "do nothing (steer straight, no pedaling)", "steer and pedal at random", "trained model with pedal force set to zero", "separately trained model that may only steer: good steering without pedaling"],
+ "drive": "network chooses the torque on the crank, 0 to 40 Nm and never more than 200 watts; the crank is connected to the rear wheel with a fixed ratio of 2.3 (about 5 m per turn). No motor, no fixed speed.",
+ "resistance": "rolling resistance 1.0 Nm per wheel (about 5.7 N together, coefficient 0.010) and air resistance 0.36 x speed squared (N)",
+ "if_1_ms_fails": "higher starting speed as a separate variant, with mention of the failed variant"}
