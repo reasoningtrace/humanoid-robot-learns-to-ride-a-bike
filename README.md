@@ -8,7 +8,7 @@ On my laptop, the first successful ride came after 12 seconds of training and 8,
 
 ## What counts as success
 
-I wrote this down before the first training run with pedals. It is in [CRITERIA.json](CRITERIA.json) and the criteria have not changed since. You can't check that from this repository, so you will have to take my word for it.
+I wrote this down before the first training run with pedals. It is in [CRITERIA.json](CRITERIA.json), translated from the Dutch original, and the criteria have not changed since. You can't check that from this repository, so you will have to take my word for it.
 
 - **An attempt** lasts 10 seconds. The bike starts out rolling at 1 meter per second, slightly tilted.
 - **A fall** is a lean of more than 45 degrees.
@@ -29,7 +29,7 @@ The seconds are real clock time, without the roughly 6 seconds of startup. Those
 
 In the final test, p1 pedaled at 60 watts and was going 3.5 meters per second after 10 seconds. Those are medians over the 1,000 attempts.
 
-### Is it really the learning?
+### Did the learning make the difference?
 
 | Comparison | Successful out of 1,000 | What happens |
 |---|---|---|
@@ -47,7 +47,7 @@ After 4 seconds, the torso got a sideways push for 0.2 seconds. The robot had ne
 
 ## What is simplified
 
-- The robot is a 35-kilo block fixed to the saddle. It can't fall off and it can't move its body along.
+- The robot is a 35-kilo block fixed to the saddle. It can't fall off and it can't move its body.
 - Arms and legs are not part of the simulation. The robot steers and pedals through two numbers: a steering angle and a force on the pedals.
 - The pedal force is the same all the way around. A person has a dead spot, this robot doesn't. There is no freewheel either.
 - The force is capped at 40 newton meters and 200 watts.
@@ -124,9 +124,9 @@ So the robot learns it again, but not in exactly the same time. Expect the same 
 
 Startup takes longer the first time, 39 seconds for me, because Warp still has to build its code.
 
-**About the code.** I made the code readable after the test. The old and new versions were compared side by side on the processor: the model was the same, and three series of 260 decisions with 16 bikes gave exactly the same outcome. After that, one full training run with final test was done with the new code, see the table above. The other two seeds and the steering-only training were not repeated. Of the Blender scripts, two single pictures were made again: the fall and the toppling field.
+**About the code.** I made the code readable after the test. The old and new versions were compared side by side on the processor: the model was the same, and three series of 260 decisions with 16 bikes gave exactly the same outcome. After that, one full training run with final test was done with the new code, see the table above. The other two seeds and the steering-only training were not repeated. With the Blender scripts, two single pictures were made again: the fall and the toppling field.
 
-The code and data were in Dutch at first. File, folder, field and run names were translated on 29 December 2026; the numbers and the model files are unchanged. After the translation, the final test and the push test with the included model gave the same results as before. The Dutch version is in the git history.
+The code and data were in Dutch at first. File, folder, field and run names were translated on 29 December 2026; the numbers and the model files are unchanged. After the translation, the final test and the push test with the included model gave the same results as before. The Dutch version, including the original criteria file, is in the git history at commit f474150.
 
 ## What is in this repository
 
@@ -151,7 +151,7 @@ The simulation saves the position of every bike 50 times per second. The Blender
 - **Legs and arms** are drawn. The feet follow the pedals from the simulation.
 - **The opening** is attempt 324 of the network after round 20. I picked it because the robot wobbles for a long time. The shot stops after 6.25 seconds; after 6.38 seconds it has fallen.
 - **The fall** is attempt 22 of the untrained network. It falls after 1.28 seconds, exactly the median of the 1,000 attempts.
-- **The start** (shot `start`) is attempt 843 after round 20. The shot stops before it falls, after 3.52 seconds of riding.
+- **The start** (shot `start`) is attempt 843 after round 20. It falls after 3.52 seconds of riding; the shot stops just before that.
 - **The ride past the windmill** is attempt 350 of the trained network.
 - **The field** is 1,024 real attempts. Each bike was simulated on its own and then placed in the field, so they can't hit each other. They are arranged by when they fall: the first to fall stands closest to the camera. The fall times themselves were not changed.
 - **Standing still before the departure** is the frozen starting position. In the simulation the bike is already rolling at that point.
@@ -197,4 +197,4 @@ Code, measurements, model and pictures are available under the [MIT license](LIC
 
 ## Video
 
-This test is part of a video by [Reasoning Trace](https://www.youtube.com/@reasoningtrace): [Ik leer een AI-robot fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc). The video is in Dutch.
+This test is part of a video by [Reasoning Trace](https://www.youtube.com/@reasoningtrace): [Ik leer een humanoid fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc). The video is in Dutch.
