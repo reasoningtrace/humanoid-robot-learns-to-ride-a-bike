@@ -198,3 +198,5 @@ Code, measurements, model and pictures are available under the [MIT license](LIC
 ## Video
 
 This test is part of a video by [Reasoning Trace](https://www.youtube.com/@reasoningtrace): [Ik leer een humanoid fietsen. Het ging 8.614 keer mis](https://www.youtube.com/watch?v=-63wQGDhEec&list=PLNHdq-_t3PUc). The video is in Dutch.
+
+There is also an English version, on the channel [Reasoning Trace (English)](https://www.youtube.com/@ReasoningTraces): [I Gave an AI Robot a Bike. 8,614 Falls Later...](https://youtu.be/AwTFCyr25OQ).
